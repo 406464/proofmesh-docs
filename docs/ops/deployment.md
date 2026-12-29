@@ -34,31 +34,43 @@ ProofMesh 生产环境采用清晰的三层解耦架构，全部对外流量统�
 在主站 Caddyfile 的 Web SPA 回退规则之前引入 `deploy/docs.caddy`（目录结构与主仓 `deploy/production/web-assets.caddy` 一致）。它会把 `/docs` 自动 `308` 跳转到 `/docs/`，对带指纹的 `/assets/*` 启用长期缓存，并在发版过渡期自动用 `docs-previous` 兜底旧资源：
 
 ```nginx
+# Import in the production site's route before the Web SPA fallback.
+# Matches web-assets.caddy layout under {$PROOFMESH_PRODUCTION_ROOT}.
 @docsRoot path /docs
 redir @docsRoot /docs/ 308
 
 handle_path /docs/* {
 	route {
 		@docsAsset path /assets/*
-		header @docsAsset Cache-Control "public, max-age=31536000, immutable"
-
-		@docsHtml {
-			not path /assets/*
+		handle @docsAsset {
+			route {
+				header Cache-Control "public, max-age=31536000, immutable"
+				file_server {
+					root {$PROOFMESH_PRODUCTION_ROOT:/opt/proofmesh/production}/docs
+					pass_thru
+				}
+				# Allow fingerprinted VitePress assets to outlive a rolling docs swap.
+				@previousDocsAsset path_regexp previousDocsAsset ^/assets/(chunks/)?[A-Za-z0-9_][A-Za-z0-9_.-]*\.[A-Za-z0-9_-]{8}(\.lean)?\.(js|css|woff2?|ttf|png|svg)$
+				file_server @previousDocsAsset {
+					root {$PROOFMESH_PRODUCTION_ROOT:/opt/proofmesh/production}/docs-previous
+					pass_thru
+				}
+				header Cache-Control "no-store"
+				respond 404
+			}
 		}
-		header @docsHtml Cache-Control "public, max-age=300, must-revalidate"
 
+		header Cache-Control "public, max-age=300, must-revalidate"
+		root * {$PROOFMESH_PRODUCTION_ROOT:/opt/proofmesh/production}/docs
+		try_files {path} {path}/ {path}.html
 		file_server {
-			root {$PROOFMESH_PRODUCTION_ROOT:/opt/proofmesh/production}/docs
-			try_files {path} {path}/ {path}.html /404.html
-			pass_thru
-		}
-		@previousDocsAsset path_regexp previousDocsAsset ^/assets/[A-Za-z0-9_][A-Za-z0-9_.-]*\.[A-Za-z0-9_-]{8}\.(js|css|woff2?|ttf|png|svg)$
-		file_server @previousDocsAsset {
-			root {$PROOFMESH_PRODUCTION_ROOT:/opt/proofmesh/production}/docs-previous
 			pass_thru
 		}
 		header Cache-Control "no-store"
-		respond 404
+		rewrite * /404.html
+		file_server {
+			status 404
+		}
 	}
 }
 ```
