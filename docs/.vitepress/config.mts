@@ -10,13 +10,19 @@ export default defineConfig({
   lastUpdated: false,
   head: [
     ['meta', { name: 'theme-color', content: '#f6f3ea', media: '(prefers-color-scheme: light)' }],
-    ['meta', { name: 'theme-color', content: '#0b0e0a', media: '(prefers-color-scheme: dark)' }]
+    ['meta', { name: 'theme-color', content: '#0b0e0a', media: '(prefers-color-scheme: dark)' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/docs/logo-light.svg' }]
   ],
   markdown: {
     lineNumbers: false
   },
   themeConfig: {
-    siteTitle: 'ProofMesh 文档',
+    siteTitle: 'ProofMesh',
+    logo: {
+      light: '/logo-light.svg',
+      dark: '/logo-dark.svg',
+      alt: 'ProofMesh'
+    },
     nav: [
       { text: '快速开始', link: '/guide/onboarding', activeMatch: '^/guide/' },
       { text: '协作指南', link: '/workflow/tasks-and-dispatch', activeMatch: '^/workflow/' },
