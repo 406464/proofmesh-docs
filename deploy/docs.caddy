@@ -1,0 +1,30 @@
+# Import in the production site's route before the Web SPA fallback.
+# Matches deploy/production/web-assets.caddy layout under {$PROOFMESH_PRODUCTION_ROOT}.
+@docsRoot path /docs
+redir @docsRoot /docs/ 308
+
+handle_path /docs/* {
+	route {
+		@docsAsset path /assets/*
+		header @docsAsset Cache-Control "public, max-age=31536000, immutable"
+
+		@docsHtml {
+			not path /assets/*
+		}
+		header @docsHtml Cache-Control "public, max-age=300, must-revalidate"
+
+		file_server {
+			root {$PROOFMESH_PRODUCTION_ROOT:/opt/proofmesh/production}/docs
+			try_files {path} {path}/ {path}.html /404.html
+			pass_thru
+		}
+		# Allow fingerprinted VitePress assets to outlive a rolling docs swap.
+		@previousDocsAsset path_regexp previousDocsAsset ^/assets/[A-Za-z0-9_][A-Za-z0-9_.-]*\.[A-Za-z0-9_-]{8}\.(js|css|woff2?|ttf|png|svg)$
+		file_server @previousDocsAsset {
+			root {$PROOFMESH_PRODUCTION_ROOT:/opt/proofmesh/production}/docs-previous
+			pass_thru
+		}
+		header Cache-Control "no-store"
+		respond 404
+	}
+}
