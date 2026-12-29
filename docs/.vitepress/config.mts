@@ -1,4 +1,27 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { defineConfig } from 'vitepress'
+
+/**
+ * The VitePress default theme still ships an Inter font preload even though
+ * this site uses ProofMesh's system font stack. A preload is fetched even when
+ * no CSS rule uses the font, so strip that unused request from generated HTML.
+ */
+function stripUnusedFontPreload(dir: string) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      stripUnusedFontPreload(file)
+    } else if (entry.name.endsWith('.html')) {
+      const html = fs.readFileSync(file, 'utf8')
+      const next = html.replace(
+        /\s*<link\b[^>]*href="[^"]*inter-roman-latin[^"]*"[^>]*>/g,
+        ''
+      )
+      if (next !== html) fs.writeFileSync(file, next)
+    }
+  }
+}
 
 export default defineConfig({
   base: '/docs/',
@@ -13,6 +36,9 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0b0e0a', media: '(prefers-color-scheme: dark)' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/docs/logo-light.svg' }]
   ],
+  buildEnd(siteConfig) {
+    stripUnusedFontPreload(siteConfig.outDir)
+  },
   markdown: {
     lineNumbers: false
   },
