@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <rect width="36" height="36" rx="6" fill="#f6f3ea" />
+  <defs>
+    <clipPath id="pm-logo-clip">
+      <polygon points="7,26 18,8 29,26" />
+    </clipPath>
+  </defs>
+  <path
+    fill="none"
+    stroke="#0b0e0a"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    d="M 7 26 L 18 8 L 29 26 Z"
+  />
+  <g clip-path="url(#pm-logo-clip)">
+    <path
+      fill="none"
+      stroke="#0b0e0a"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M 7 26 l16-10 M 12 18 l17 8"
+    />
+  </g>
+  <circle cx="18" cy="8" r="3" fill="#0b0e0a" />
+  <circle cx="7" cy="26" r="3" fill="#0b0e0a" />
+  <circle cx="29" cy="26" r="3" fill="#0b0e0a" />
+</svg>

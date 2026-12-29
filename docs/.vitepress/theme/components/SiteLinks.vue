@@ -6,7 +6,7 @@ defineProps<{
 const links = [
   { label: '主站', href: '/' },
   { label: '工作台', href: '/workbench' },
-  { label: '研究台', href: '/projects' }
+  { label: '研究项目', href: '/projects' }
 ]
 </script>
 
