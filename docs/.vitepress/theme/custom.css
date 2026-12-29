@@ -1528,13 +1528,15 @@ body::before {
 }
 
 body .VPLocalSearchBox .backdrop {
-  background: rgba(20, 24, 15, 0.46) !important;
+  background: rgba(20, 24, 15, 0.38) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  backdrop-filter: blur(6px) saturate(1.05);
   animation: pm-search-backdrop-in 260ms var(--pm-ease) both;
   transition: none !important;
 }
 
 .dark body .VPLocalSearchBox .backdrop {
-  background: rgba(0, 0, 0, 0.66) !important;
+  background: rgba(0, 0, 0, 0.58) !important;
 }
 
 body .VPLocalSearchBox .shell {
