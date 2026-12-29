@@ -73,12 +73,17 @@
 
   --vp-code-bg: rgba(68, 86, 47, 0.085);
   --vp-code-color: #2c3a1d;
-  --vp-code-block-bg: #20281d;
-  --vp-code-tab-bg: #181f16;
-  --vp-code-copy-code-bg: rgba(255, 253, 247, 0.08);
-  --vp-code-copy-code-hover-bg: rgba(255, 253, 247, 0.16);
-  --vp-code-copy-code-border-color: rgba(214, 226, 190, 0.16);
-  --vp-code-copy-code-hover-border-color: rgba(214, 226, 190, 0.3);
+  --vp-code-block-bg: #f0ece0;
+  --vp-code-tab-bg: #e7e2d3;
+  --vp-code-block-divider-color: var(--pm-line-strong);
+  --vp-code-lang-color: var(--pm-muted);
+  --vp-code-line-highlight-color: rgba(68, 86, 47, 0.08);
+  --vp-code-line-number-color: var(--pm-subtle);
+  --vp-code-copy-code-bg: #f6f3ea;
+  --vp-code-copy-code-hover-bg: #fffdf7;
+  --vp-code-copy-code-border-color: var(--pm-line-strong);
+  --vp-code-copy-code-hover-border-color: var(--pm-accent);
+  --vp-code-copy-code-active-text: var(--pm-text);
 
   --vp-custom-block-info-bg: var(--pm-surface);
   --vp-custom-block-info-border: var(--pm-line-strong);
@@ -154,6 +159,15 @@
   --vp-code-color: #cddba8;
   --vp-code-block-bg: #141a12;
   --vp-code-tab-bg: #10150e;
+  --vp-code-block-divider-color: var(--pm-line);
+  --vp-code-lang-color: var(--pm-muted);
+  --vp-code-line-highlight-color: rgba(185, 201, 143, 0.1);
+  --vp-code-line-number-color: var(--pm-subtle);
+  --vp-code-copy-code-bg: rgba(255, 253, 247, 0.08);
+  --vp-code-copy-code-hover-bg: rgba(255, 253, 247, 0.16);
+  --vp-code-copy-code-border-color: rgba(214, 226, 190, 0.16);
+  --vp-code-copy-code-hover-border-color: rgba(214, 226, 190, 0.3);
+  --vp-code-copy-code-active-text: var(--pm-text);
 
   --vp-custom-block-info-bg: var(--pm-surface);
   --vp-custom-block-info-border: var(--pm-line-strong);
@@ -339,8 +353,12 @@ body {
 
 .vp-doc div[class*='language-'] {
   border-radius: 10px;
-  border: 1px solid var(--pm-line);
+  border: 1px solid var(--pm-line-strong);
   margin: 16px 0;
+}
+
+.vp-doc [class*='language-'] span.lang {
+  color: var(--vp-code-lang-color);
 }
 
 .vp-doc div[class*='language-'] pre {
