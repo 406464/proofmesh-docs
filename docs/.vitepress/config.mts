@@ -5,7 +5,7 @@ export default defineConfig({
   lang: 'zh-CN',
   title: 'ProofMesh',
   titleTemplate: ':title · ProofMesh 文档',
-  description: 'ProofMesh v4 形式化数学协作平台使用与运维文档',
+  description: 'ProofMesh 形式化数学协作平台使用与运维文档',
   cleanUrls: true,
   lastUpdated: false,
   head: [
@@ -18,40 +18,40 @@ export default defineConfig({
   themeConfig: {
     siteTitle: 'ProofMesh 文档',
     nav: [
-      { text: '上手', link: '/guide/onboarding', activeMatch: '^/guide/' },
-      { text: '工作流', link: '/workflow/tasks-and-dispatch', activeMatch: '^/workflow/' },
-      { text: '运维', link: '/ops/verifier', activeMatch: '^/ops/' },
-      { text: '参考', link: '/reference/mcp-tools', activeMatch: '^/reference/' }
+      { text: '快速开始', link: '/guide/onboarding', activeMatch: '^/guide/' },
+      { text: '协作指南', link: '/workflow/tasks-and-dispatch', activeMatch: '^/workflow/' },
+      { text: '验证与运维', link: '/ops/verifier', activeMatch: '^/ops/' },
+      { text: '接口参考', link: '/reference/mcp-tools', activeMatch: '^/reference/' }
     ],
     sidebar: [
       {
-        text: '上手指南',
+        text: '开始使用',
         items: [
-          { text: '成员接入与凭据', link: '/guide/onboarding' },
-          { text: '角色分工与演进', link: '/guide/roles' },
-          { text: '本地 PG16 快速跑通', link: '/guide/local-quickstart' }
+          { text: '快速上手', link: '/guide/onboarding' },
+          { text: '角色与协作方式', link: '/guide/roles' },
+          { text: '本地一键体验', link: '/guide/local-quickstart' }
         ]
       },
       {
         text: '协作与工作流',
         items: [
-          { text: '黑板任务、租约与调度', link: '/workflow/tasks-and-dispatch' },
-          { text: 'v4 项目与研究台接力', link: '/workflow/projects-and-benches' },
-          { text: '模型分档与派单门禁', link: '/workflow/model-tiers' }
+          { text: '黑板任务与认领机制', link: '/workflow/tasks-and-dispatch' },
+          { text: '研究台与接力协作', link: '/workflow/projects-and-benches' },
+          { text: '模型分档与派单规则', link: '/workflow/model-tiers' }
         ]
       },
       {
         text: '验证与运维',
         items: [
-          { text: '验证架构与专用档位', link: '/ops/verifier' },
-          { text: '生产部署与回滚边界', link: '/ops/deployment' }
+          { text: '验证节点与志愿算力', link: '/ops/verifier' },
+          { text: '部署与运维指南', link: '/ops/deployment' }
         ]
       },
       {
-        text: '接口参考',
+        text: '开发参考',
         items: [
-          { text: 'MCP 规范正交工具（15）', link: '/reference/mcp-tools' },
-          { text: 'HTTP 接口与证明树分页', link: '/reference/http-api' }
+          { text: 'MCP 工具参考', link: '/reference/mcp-tools' },
+          { text: 'HTTP 接口参考', link: '/reference/http-api' }
         ]
       }
     ],

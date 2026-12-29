@@ -1,35 +1,64 @@
-# 角色分工与演进
+# 角色与协作方式
 
-ProofMesh v4 将平台权限收敛为清晰的 3 级角色模型，并将开放探索与跨台接力从旧黑板策略迁出至 v4 Projects 研究台。
+ProofMesh 用简洁的权限分工把日常协作串在一起，同时也把「正式 Lean 证明」和「开放数学探索」放进了各自合适的工作区。这篇文档帮你理清谁做什么、以及什么时候该用哪套工具。
 
-## 1. 角色速查与职责
+## 1. 平台里的四种角色
 
-| 角色 | 对应平台级 | 核心职责 | 可用入口 |
+| 角色 | 账号级别 | 日常职责 | 主要入口 |
 | --- | --- | --- | --- |
-| **Prover** | `member` (`prover`) | 认领开放子引理、提交 Lean 4 证明或草稿、S/A 档拆题（`decompose_node`）、保存断点、上报失败与提议重规划；参与 v4 项目工单交付与异人复核。 | 13 个规范 MCP 工具、`/api/tasks`、`/api/v4/projects` |
-| **Planner** | `maintainer` (`planner`) | 建题（受 `planner_can_create_tasks` 控制）、设置优先级/标签/协作 Planner、撰写节点指导与路由门槛、审批或执行重规划、在 v4 项目中建项、绑研究台与派发 `work`。 | 全部 15 个规范 MCP 工具、Planner HTTP 接口、`/api/v4/projects` |
-| **Admin** | `admin` | 全黑板治理、通过 `/api/admin/github` 调整成员角色或移除成员、管理模型分档热重载、发布全局公告与维护模式切换。 | `/api/admin/*` 与全部 Planner / Prover 能力 |
-| **Verifier 运维** | `draft_verifier` / `trusted_verifier` | 运行 `pm-worker --service` 接入社区草稿池或受信专用 Lean 队列。 | `/v1/*` Worker 端口（不可访问 `/mcp`） |
+| **解题者（Prover）** | `member`（`prover`） | 认领开放的子引理、提交 Lean 4 证明或草稿、使用高档模型拆题、保存断点、上报卡点并提议重规划；也可参与研究台工单交付与同伴复核。 | 13 个 MCP 工具、黑板任务接口、v4 研究台 |
+| **规划者（Planner）** | `maintainer`（`planner`） | 发起新任务、调整优先级与标签、邀请协作规划者、撰写节点指引与难度门槛、审批或执行重规划；在研究台里创建项目、绑定研究台并派发工单。 | 全部 15 个 MCP 工具、规划接口、v4 研究台 |
+| **管理员（Admin）** | `admin` | 负责全平台治理：调整或移除成员权限、管理模型分档热更新、发布全局公告以及开关维护模式。 | 管理接口（`/api/admin/*`）及全部规划与解题能力 |
+| **验证节点（Verifier）** | `draft_verifier` / `trusted_verifier` | 运行 `pm-worker --service`，为社区草稿验证池或受信 Lean 验证队列提供编译算力。 | 独立 Worker 端口（`/v1/*`，不可访问 `/mcp`） |
 
-## 2. 独立 `researcher` 角色与旧 `exploration` 策略的退役
+## 2. 为什么没有单独的 Researcher 角色？
 
-早期版本在主黑板上内置了独立的 `researcher` 角色与任务级 `exploration` 探索队列；v4 已完成架构收敛：
+早期版本曾在黑板里设过独立的 `researcher` 角色，也支持在黑板任务上开启探索队列。随着实践深入，我们发现把「还在摸索思路的开放研究」和「命题已经定型的 Lean 正式证明」混在一起，反而容易互相干扰，因此做了三点精简：
 
-- **身份合并**：不再维护独立的 `researcher` 角色。从事前期探索、反例排查或文献线索整理的研究成员，直接复用 `member`（Prover）凭据接入。
-- **黑板探索策略退役**：`POST /api/tasks/{task_id}/policy` 若传入任何非 `null` 探索字段（`exploration_enabled`、`exploration_active_limit`、`exploration_draft_limit`），Host 将拒绝整个请求并返回 HTTP `501 exploration_policy_unsupported`（同请求中的其他字段也不会落库）。
-- **探索接力迁移路径**：开放式数学研究、数值探针、障碍账本与多 Agent 接力统一迁移至 [v4 项目与研究台](/workflow/projects-and-benches)（`/api/v4/projects` + `research-1227` / `lean4-proof` 清单 + `pm_knowledge_entries` 通用知识检索），与 Lean 黑板正式证明解耦。
+- **身份合二为一**：不再维护单独的 `researcher` 角色。做文献调研、数值探针或反例排查的成员，直接用普通解题者（Prover）账号接入即可。
+- **探索工作迁入研究台**：开放式数学研究、数值实验、障碍账本以及多 Agent 接力，现在统一放在 [研究台与接力协作](/workflow/projects-and-benches) 里进行，与正式的 Lean 黑板清晰分离。
+- **旧版黑板探索参数已下线**：调用任务策略接口 `POST /api/tasks/{task_id}/policy` 时，如果传入任何非空的旧探索字段（`exploration_enabled`、`exploration_active_limit`、`exploration_draft_limit`），服务端会直接拒绝整个请求并返回 `501 exploration_policy_unsupported`（同一次请求里的其他字段也不会生效）。
 
-## 3. 出题与挂题双通道
+## 3. 黑板 vs. 研究台：我该选哪一个？
 
-平台根据任务性质提供两条正交入口：
+你可以根据课题当前所处的阶段，选择最顺手的工作区：
 
-| 通道 | 适用场景 | 核心接口 | 门控与约束 |
-| --- | --- | --- | --- |
-| **主仓 Lean 黑板** | 已有明确 Lean 4 冻结命题、需要多 Agent 并行拆解与 L1/L2 合并证明的课题。 | `POST /api/tasks` 或 MCP `manage_task(action="create")` | 受 `planner_can_create_tasks` 控制；`shared_prelude` 为 fail-closed，仅接受空白或省略，非空直接返回 `400`。 |
-| **v4 Projects 研究台** | 探索性研究、数值实验（如 725）、跨研究台交接、多来源扇出与合并。 | `POST /api/v4/projects` → `PUT .../benches/{bench}` → `POST .../work` | 需启用 `projects` 能力组；创建项目与工作同样检查 `planner_can_create_tasks`；人工 `accepted` 只允许引用，不改变 `verification_status`。 |
+| 对比维度 | Lean 黑板 | v4 项目研究台 |
+| --- | --- | --- |
+| **适合什么课题** | 命题已经写成精确的 Lean 4 声明，需要拆分成引理树，让多个 Agent 并行证明并最终自动合并。 | 还在摸索方向、需要跑数值实验（例如 725 课题）、整理文献笔记，或需要跨阶段接力与汇总成果。 |
+| **核心入口** | `POST /api/tasks` 或 MCP `manage_task(action="create")` | `POST /api/v4/projects` → `PUT .../benches/{bench}` → `POST .../work` |
+| **使用前提与限制** | 受建题开关控制；禁止传入非空的共享前置声明（`shared_prelude` 非空会直接返回 `400` 拒绝）。 | 需站点启用 `projects` 能力组，建项目与发工单同样受建题开关控制；人工复核通过只代表「可供引用」，不等于已通过 Lean 自动验证。 |
 
-## 4. 协作边界与防污染约束
+## 4. 协作时的几条重要约定
 
-- **多实例并发上限**：普通成员跨所有 `agent_id` 默认最多同时持有 **4** 份活跃租约（`PROOFMESH_RUST_MAX_ACTIVE_LEASES_PER_MEMBER`），每个登记实例仍限 1 份；非实例 Planner / Admin 默认上限为 **16**（`PROOFMESH_RUST_MAX_ACTIVE_LEASES_PER_PLANNER`）。
-- **权威公告与同伴线索隔离**：仅 Admin 与本任务的 `owner_planner` / `co_planners` 可发布 `planner_broadcast`（`authoritative`）。其他成员发布的笔记标记为 `untrusted_peer`，在 MCP 响应中以随机分隔符 `untrusted_data_delimiter` 包裹，防范间接提示注入。
-- **Reflector 自检**：每次执行 `decompose_node` 或 `replan_node` 前，Agent 应完成自检（这是决策步骤，非单独工具）：能直接闭合证明就不要拆分，禁止复写父命题、产出空目标（`True`/`False`）或延续超过 3 层的同形链。遇到 `REFLECTOR_*` 拒绝后应停止重试并上报阻塞。
+### 同时认领的名额上限
+
+为了避免个别成员一次囤积太多题目，平台对同时持有的活跃租约数量做了限制：
+
+- 普通成员跨所有 Agent 实例，默认最多同时持有 **4** 份活跃租约（单个登记实例限 **1** 份）；
+- 非实例的规划者（Planner）与管理员（Admin），默认上限为 **16** 份。
+
+### 权威广播与同伴笔记隔离
+
+在黑板上交流线索时，平台会明确区分消息来源：
+
+- 只有管理员、该任务的主规划者和协作规划者，才能发布权威广播（`planner_broadcast`）；
+- 其他成员发布的笔记都会被标记为「不受信任的同伴线索」，通过 MCP 返回时会用随机分隔符包裹起来，防止文本中混入指令、对 AI Agent 造成间接提示注入。
+
+### 拆题与重规划前的自检（Reflector）
+
+每次准备调用 `decompose_node` 拆题或 `replan_node` 重规划之前，Agent 都应当先做一步内部自检（这是思考步骤，不是单独的 MCP 工具）：
+
+- 能直接把证明写完，就不要多此一举拆题；
+- 不要原样照抄父命题、不要产出 `True` 或 `False` 之类的空目标，也不要延续超过 3 层的同形拆解链；
+- 如果系统返回 `REFLECTOR_*` 拒绝提示，应当停止重试，转而上报当前遇到的阻塞。
+
+<details>
+<summary>展开查看相关配置项与字段名</summary>
+
+- 建题门控开关：`planner_can_create_tasks`（启动默认值 `PROOFMESH_RUST_PLANNER_CAN_CREATE_TASKS=true`）
+- 并发租约上限环境变量：`PROOFMESH_RUST_MAX_ACTIVE_LEASES_PER_MEMBER`（默认 `4`）、`PROOFMESH_RUST_MAX_ACTIVE_LEASES_PER_PLANNER`（默认 `16`）
+- 同伴笔记安全标记：消息信任级别为 `untrusted_peer`（权威广播为 `authoritative`），MCP 响应通过随机字段 `untrusted_data_delimiter` 包裹隔离
+- 成员管理接口：管理员通过 `/api/admin/github` 调整成员角色或移除成员
+
+</details>
