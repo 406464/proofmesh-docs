@@ -95,8 +95,8 @@
 | --- | --- |
 | `POST /api/admin/planner/audit` | 传 `member_id`、`action`（`approve` 或 `revoke`），可选 `note`、`cooldown_hours`（默认 72）。撤权移除 Planner 角色并吊销含该角色的 PAT 和设备凭据。 |
 | `POST /api/admin/members/{member_id}/quota` | 传 `hourly_task_limit`。正整数是个人上限，`0` 禁止创建，`null` 恢复站点默认值。 |
-| `GET /api/admin/feedback` | 可按 `status`、`category`、`member_id` 过滤工单，使用 `limit`（默认 50，最大 100）和 `offset`（默认 0）分页。返回 `tickets`、`provisional_planners`、`limit`、`offset`。待后审列表独立于工单筛选。 |
-| `POST /api/admin/feedback/{ticket_id}/resolve` | 传 `status`（`approved`、`rejected` 或 `resolved`）、`admin_reply` 和可选 `grant_hourly_limit`。返回 `{"ticket": {...}}`。授予配额时，工单和个人配额在同一事务更新。 |
+| `GET /api/admin/feedback` | 可按 `status`、`category`、`member_id` 过滤工单，使用 `limit`（默认 50，最大 100）和 `offset`（默认 0）分页。返回 `tickets`、`provisional_planners`、`limit`、`offset`。待后审列表独立于工单筛选和分页，使用 `planner_limit` 和 `planner_offset`，对应总数为 `planner_total`。 |
+| `POST /api/admin/feedback/{ticket_id}/resolve` | 传 `status`（`approved`、`rejected` 或 `resolved`）、`admin_reply` 和可选 `grant_hourly_limit`。返回 `{"ticket": {...}}`。仅在批准待处理的 `quota_increase` 工单时传入 `grant_hourly_limit`。授予配额时，工单和个人配额在同一事务更新。 |
 
 ### 反馈工单字段
 
