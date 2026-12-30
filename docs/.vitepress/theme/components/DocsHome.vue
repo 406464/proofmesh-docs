@@ -71,6 +71,11 @@ const sections: DocSection[] = [
         title: '部署与运维指南',
         href: '/ops/deployment',
         summary: '生产架构总览、Caddy 路由与 /docs/ 挂载、蓝绿部署及独立回滚。'
+      },
+      {
+        title: '任务目录与大题排查',
+        href: '/ops/2026-12-30/overview',
+        summary: '用八个案例排查题量、跨站同步、大题性能、提交租约与拆题计分。'
       }
     ]
   },
@@ -116,8 +121,8 @@ const sections: DocSection[] = [
             <dd>个文档专题</dd>
           </div>
           <div>
-            <dt>10</dt>
-            <dd>篇使用与参考</dd>
+            <dt>{{ sections.reduce((count, section) => count + section.items.length, 0) }}</dt>
+            <dd>个阅读入口</dd>
           </div>
           <div>
             <dt>00</dt>

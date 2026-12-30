@@ -76,7 +76,22 @@ export default defineConfig({
         text: '验证与运维',
         items: [
           { text: '验证节点与志愿算力', link: '/ops/verifier' },
-          { text: '部署与运维指南', link: '/ops/deployment' }
+          { text: '部署与运维指南', link: '/ops/deployment' },
+          {
+            text: '任务目录与大题排查',
+            link: '/ops/2026-12-30/overview',
+            collapsed: true,
+            items: [
+              { text: '题量与可领取范围', link: '/ops/2026-12-30/catalogue' },
+              { text: '指定题接入与跨站同步', link: '/ops/2026-12-30/sync' },
+              { text: 'P411 工作台与编辑器', link: '/ops/2026-12-30/workbench' },
+              { text: '大题读取与限流', link: '/ops/2026-12-30/host-performance' },
+              { text: '提交失败与租约处理', link: '/ops/2026-12-30/submission' },
+              { text: '拆题规模与并发复核', link: '/ops/2026-12-30/decomposition' },
+              { text: '贡献分与拆题激励', link: '/ops/2026-12-30/incentives' },
+              { text: '贡献占比与自动化统计', link: '/ops/2026-12-30/activity' }
+            ]
+          }
         ]
       },
       {
