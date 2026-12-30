@@ -72,22 +72,35 @@
 
 ## 5. Planner 开通、配额与反馈 {#planner-flow}
 
-先从 `GET /api/runtime` 或 `GET /api/web/bootstrap` 确认 `capabilities` 含 `planner_flow`。个人接口要求已启用的具名成员凭据，可以使用同源 GitHub 会话或成员 Bearer 凭据。管理接口仅管理员可调用。
+从 `GET /api/runtime` 或 `GET /api/web/bootstrap` 读取 `capabilities`，分别确认个人接口和管理接口是否可用。两组路由均启用时会公布 `planner_flow` 和 `planner_flow_admin`。仅启用管理路由的 Host 只公布 `planner_flow_admin`。
+
+### 个人接口
+
+个人接口要求 `planner_flow` 能力和已启用的具名成员凭据，可以使用同源 GitHub 会话或成员 Bearer 凭据。
 
 | 方法与路径 | 请求与结果 |
 | --- | --- |
 | `POST /api/me/planner/apply` | 无需输入字段。幂等授予 Planner 角色，首次开通进入待后审，已转正状态保留。成功返回 `is_planner`、`roles`、`audit_status`、`hourly_task_limit`、`used_in_last_hour`、`remaining_this_hour`、`mcp_server` 和 `feedback_url`。 |
 | `GET /api/me/planner/status` | 返回 `is_planner`、`audit_status`、`hourly_task_limit`、`is_custom_limit`、`used_in_last_hour`、`remaining_this_hour`、`next_reset_in_secs`、`cooldown_until`、`feedback_url`。后审状态为 `none`、`provisional`、`approved` 或 `revoked`。 |
-| `POST /api/admin/planner/audit` | 传 `member_id`、`action`（`approve` 或 `revoke`），可选 `note`、`cooldown_hours`（默认 72）。撤权移除 Planner 角色并吊销含该角色的 PAT 和设备凭据。 |
-| `POST /api/admin/members/{member_id}/quota` | 传 `hourly_task_limit`。正整数是个人上限，`0` 禁止创建，`null` 恢复站点默认值。 |
 | `POST /api/me/feedback` | 传 `category`、`title`、`body` 和可选 `requested_hourly_limit`，返回 `{"ticket": {...}}`。每小时至多提交 5 条，同时待处理上限为 10 条。 |
 | `GET /api/me/feedback` | 返回 `{"tickets": [...]}`，只包含本人反馈。 |
+
+冷却期内申请开通会返回 HTTP `403`，错误字段为 `PLANNER_APPLY_COOLDOWN`，并附 `cooldown_until`（Unix 整秒）、`retry_after_seconds` 和 `feedback_url`。个人状态未设置冷却截止时间时，`cooldown_until` 为 `null`。
+
+### 管理接口
+
+管理接口要求 `planner_flow_admin` 能力和管理员权限。
+
+| 方法与路径 | 请求与结果 |
+| --- | --- |
+| `POST /api/admin/planner/audit` | 传 `member_id`、`action`（`approve` 或 `revoke`），可选 `note`、`cooldown_hours`（默认 72）。撤权移除 Planner 角色并吊销含该角色的 PAT 和设备凭据。 |
+| `POST /api/admin/members/{member_id}/quota` | 传 `hourly_task_limit`。正整数是个人上限，`0` 禁止创建，`null` 恢复站点默认值。 |
 | `GET /api/admin/feedback` | 可按 `status`、`category`、`member_id` 过滤工单，使用 `limit`（默认 50，最大 100）和 `offset`（默认 0）分页。返回 `tickets`、`provisional_planners`、`limit`、`offset`。待后审列表独立于工单筛选。 |
 | `POST /api/admin/feedback/{ticket_id}/resolve` | 传 `status`（`approved`、`rejected` 或 `resolved`）、`admin_reply` 和可选 `grant_hourly_limit`。返回 `{"ticket": {...}}`。授予配额时，工单和个人配额在同一事务更新。 |
 
-工单类型为 `quota_increase`（提额）、`planner_appeal`（申诉）、`planner_help`（求助）或 `general`（通用）。新工单为 `pending`。工单包含 UUID 字符串 `ticket_id`、`member_id`、类型、状态、标题、正文、请求与批复的上限（`requested_hourly_limit`、`granted_hourly_limit`）、管理员回复 `admin_reply`、处理人 `handled_by` 及 `created_at`、`updated_at`、`handled_at`。时间戳使用 Unix 整秒，尚未处理时 `handled_at` 为 `null`。
+### 反馈工单字段
 
-冷却期内申请开通会返回 HTTP `403`，错误字段为 `PLANNER_APPLY_COOLDOWN`，并附 `cooldown_until`（Unix 整秒）、`retry_after_seconds` 和 `feedback_url`。个人状态未设置冷却截止时间时，`cooldown_until` 为 `null`。
+工单类型为 `quota_increase`（提额）、`planner_appeal`（申诉）、`planner_help`（求助）或 `general`（通用）。新工单为 `pending`。工单包含 UUID 字符串 `ticket_id`、`member_id`、类型、状态、标题、正文、请求与批复的上限（`requested_hourly_limit`、`granted_hourly_limit`）、管理员回复 `admin_reply`、处理人 `handled_by` 及 `created_at`、`updated_at`、`handled_at`。时间戳使用 Unix 整秒，尚未处理时 `handled_at` 为 `null`。
 
 ### 黑板建题限流 {#planner-task-rate-limit}
 
